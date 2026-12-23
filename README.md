@@ -15,13 +15,12 @@ into trial lists for contingency-py and writes the trials as an OKL v1 log.
 
 ## Install
 
-Python 3.11 or newer. This package is not on PyPI. Install it from GitHub; pip
-installs the OperantKit packages it names from GitHub as well. contingency-py's parser,
-contingency-dsl-py, is not on PyPI either, so name it too:
+Python 3.11 or newer. This package is not on PyPI yet. Install it from GitHub; pip
+installs the OperantKit packages it names from GitHub as well, and contingency-py's
+parser, contingency-dsl-py, from PyPI:
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-respondent-py
+pip install git+https://github.com/OperantKit/contingency-respondent-py
 ```
 
 The runtime dependencies are contingency-py (branch `rust-engine-only`, which has the

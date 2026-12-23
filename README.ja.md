@@ -15,13 +15,12 @@ contingency-py の試行の列に展開し、その試行を OKL v1 のログに
 
 ## インストール
 
-Python 3.11 以上。このパッケージは PyPI にありません。GitHub から入れます。
-このパッケージが名前を挙げる OperantKit の依存も pip が GitHub から入れます。contingency-py の
-パーサー contingency-dsl-py も PyPI に無いので、一緒に挙げます:
+Python 3.11 以上。このパッケージはまだ PyPI にありません。GitHub から入れます。
+このパッケージが名前を挙げる OperantKit の依存も pip が GitHub から入れ、contingency-py の
+パーサー contingency-dsl-py は PyPI から入ります:
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-respondent-py
+pip install git+https://github.com/OperantKit/contingency-respondent-py
 ```
 
 実行時の依存は contingency-py (branch `rust-engine-only`。`contingency.respondent` の展開がある)・
