@@ -16,21 +16,19 @@ into trial lists for contingency-py and writes the trials as an OKL v1 log.
 ## Install
 
 Python 3.11 or newer. This package is not on PyPI yet. Install it from GitHub; pip
-installs the OperantKit packages it names from GitHub as well, and contingency-py's
-parser, contingency-dsl-py, from PyPI:
+takes contingency-respondent-dsl from GitHub as well, and the other OperantKit packages
+from PyPI:
 
 ```bash
 pip install git+https://github.com/OperantKit/contingency-respondent-py
 ```
 
-The runtime dependencies are contingency-py (branch `rust-engine-only`, which has the
+The runtime dependencies are contingency-py (0.1.4 or newer, which has the
 `contingency.respondent` expansion), contingency-respondent-dsl and session-recorder.
 `experiment-core` is not needed.
 
 contingency-py expands Tier A with its `contingency_core` extension module (the
-contingency-rs engine), which is not on a package index yet: build and install its
-wheel from contingency-py's `core/` directory as its README describes. Without it,
-expanding a procedure raises `ImportError`.
+contingency-rs engine), which pip installs with it.
 
 For development, from a clone of this repository:
 

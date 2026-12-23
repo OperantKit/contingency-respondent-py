@@ -16,20 +16,18 @@ contingency-py の試行の列に展開し、その試行を OKL v1 のログに
 ## インストール
 
 Python 3.11 以上。このパッケージはまだ PyPI にありません。GitHub から入れます。
-このパッケージが名前を挙げる OperantKit の依存も pip が GitHub から入れ、contingency-py の
-パーサー contingency-dsl-py は PyPI から入ります:
+contingency-respondent-dsl も pip が GitHub から入れ、ほかの OperantKit のパッケージは
+PyPI から入ります:
 
 ```bash
 pip install git+https://github.com/OperantKit/contingency-respondent-py
 ```
 
-実行時の依存は contingency-py (branch `rust-engine-only`。`contingency.respondent` の展開がある)・
+実行時の依存は contingency-py (0.1.4 以上。`contingency.respondent` の展開がある)・
 contingency-respondent-dsl・session-recorder です。`experiment-core` は要りません。
 
 contingency-py は Tier A を拡張モジュール `contingency_core` (contingency-rs のエンジン) で
-展開します。これはまだパッケージの置き場にありません。contingency-py の `core/` から
-wheel を作って入れてください (手順は contingency-py の README)。無いと、手続きを展開するときに
-`ImportError` になります。
+展開します。このモジュールは pip が一緒に入れます。
 
 開発するときは、この repo の clone で:
 

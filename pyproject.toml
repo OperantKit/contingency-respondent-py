@@ -27,9 +27,9 @@ classifiers = [
   "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-  "operantkit-contingency-py @ git+https://github.com/OperantKit/contingency-py.git@rust-engine-only",
+  "operantkit-contingency-py>=0.1.4,<0.2",
   "contingency-respondent-dsl @ git+https://github.com/OperantKit/contingency-respondent-dsl.git@main",
-  "operantkit-session-recorder @ git+https://github.com/OperantKit/session-recorder.git@main",
+  "operantkit-session-recorder>=0.2,<0.3",
 ]
 
 [project.optional-dependencies]
