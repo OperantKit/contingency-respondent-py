@@ -43,12 +43,31 @@ mise exec -- python -m venv .venv
 from contingency_respondent_dsl import from_dict
 from contingency_respondent import expand, expand_control, write_okl
 
-node = from_dict(expected_ast)          # a Tier B AST, e.g. a conformance example
+# A Tier B AST in the dict shape from_dict reads: blocking (A+, then AX+, then X alone)
+pair = {"type": "PairForwardDelay", "us": "shock",
+        "isi": {"value": 10, "unit": "s"}, "cs_duration": {"value": 15, "unit": "s"}}
+blocking = {
+    "type": "Blocking",
+    "phase1": {**pair, "cs": "a"},
+    "phase2": {**pair, "cs": {"type": "Compound", "cs_list": ["a", "x"]}},
+    "test": {"type": "Extinction", "cs": "x"},
+    "phase1_trials": 3,
+    "phase2_trials": 2,
+    "test_trials": 1,
+}
+
+node = from_dict(blocking)
 expansion = expand(node)                # trials of every stage, in order
 control = expand_control(node)          # control condition, or None
+print([(t.stage, sorted(t.cs), t.us) for t in expansion.trials[2:4]])
+# [('phase1', ['a'], 'shock'), ('phase2', ['a', 'x'], 'shock')]
 
 write_okl(expansion, "blocking.txt", {"session_name": "blocking"})
 ```
+
+`write_okl` stops with `RuntimeError` when the file already has content (a log starts
+with the OKL header at byte 0): write each run to a new path, or delete the old file
+first.
 
 To run a model on the trials, see [Running a model](#running-a-model).
 
@@ -84,7 +103,8 @@ program. `TIER_B` is the expansion for the procedures here; `registry()` builds 
 ```python
 from contingency_respondent import registry
 
-trials = registry().expand(expected_ast, {"trials": 20})
+trials = registry().expand(blocking, {"trials": 20})
+print(len(trials))  # 6
 # [{"stage": "phase1", "cs": ["a"], "us": "shock", "context": None,
 #   "order": None, "time": {...}, "iti_s": None}, ...]
 ```
@@ -121,7 +141,12 @@ Where the AST is schematic the expander fills in the minimum needed:
 
 This package expands procedures; it has no learning model. session-analyzer's
 `simulate_compound_rescorla_wagner` runs the compound-CS Rescorla–Wagner model on the
-trials (the context is summed in when the expansion says so):
+trials (the context is summed in when the expansion says so). session-analyzer is not a
+dependency of this package; install it from GitHub first:
+
+```bash
+pip install git+https://github.com/OperantKit/session-analyzer
+```
 
 ```python
 from session_analyzer.analytics import (
@@ -134,6 +159,7 @@ trace = simulate_compound_rescorla_wagner(
     trials, CompoundRescorlaWagner({}, lambda_by_us={"shock": 1.0})
 )
 v_test = trace.v_at_stage_start("test")  # strengths entering the first test trial
+print({cs: round(v, 3) for cs, v in sorted(v_test.items())})  # {'a': 0.801, 'x': 0.144}
 ```
 
 The law suite that runs all 26 Tier B conformance examples this way, and the table of

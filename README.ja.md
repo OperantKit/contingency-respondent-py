@@ -42,12 +42,31 @@ mise exec -- python -m venv .venv
 from contingency_respondent_dsl import from_dict
 from contingency_respondent import expand, expand_control, write_okl
 
-node = from_dict(expected_ast)          # Tier B の AST (例: conformance の例)
+# from_dict が読む dict の形の Tier B の AST: 阻止 (A+、次に AX+、最後に X だけ)
+pair = {"type": "PairForwardDelay", "us": "shock",
+        "isi": {"value": 10, "unit": "s"}, "cs_duration": {"value": 15, "unit": "s"}}
+blocking = {
+    "type": "Blocking",
+    "phase1": {**pair, "cs": "a"},
+    "phase2": {**pair, "cs": {"type": "Compound", "cs_list": ["a", "x"]}},
+    "test": {"type": "Extinction", "cs": "x"},
+    "phase1_trials": 3,
+    "phase2_trials": 2,
+    "test_trials": 1,
+}
+
+node = from_dict(blocking)
 expansion = expand(node)                # 全段階の試行を順に
 control = expand_control(node)          # 対照条件。無ければ None
+print([(t.stage, sorted(t.cs), t.us) for t in expansion.trials[2:4]])
+# [('phase1', ['a'], 'shock'), ('phase2', ['a', 'x'], 'shock')]
 
 write_okl(expansion, "blocking.txt", {"session_name": "blocking"})
 ```
+
+`write_okl` は、書き出し先のファイルに既に中身があると `RuntimeError` で止まります
+(ログは 0 バイト目の OKL のヘッダーから始まるため)。実行のたびに新しいパスへ書くか、
+前のファイルを先に消してください。
 
 試行の上でモデルを走らせるときは [モデルを走らせる](#モデルを走らせる) を見てください。
 
@@ -81,7 +100,8 @@ contingency-py は Tier A を自分で展開し、Tier B はプログラムご�
 ```python
 from contingency_respondent import registry
 
-trials = registry().expand(expected_ast, {"trials": 20})
+trials = registry().expand(blocking, {"trials": 20})
+print(len(trials))  # 6
 # [{"stage": "phase1", "cs": ["a"], "us": "shock", "context": None,
 #   "order": None, "time": {...}, "iti_s": None}, ...]
 ```
@@ -114,7 +134,12 @@ AST が略式のときは、展開器が最小限を補います:
 
 このパッケージは手続きを展開するだけで、学習のモデルを持ちません。試行の上で複合 CS の
 Rescorla–Wagner モデルを走らせるのは session-analyzer の `simulate_compound_rescorla_wagner` です
-(展開が文脈を要素にするときは、文脈も和に入れます):
+(展開が文脈を要素にするときは、文脈も和に入れます)。session-analyzer はこのパッケージの
+依存ではないので、先に GitHub から入れます:
+
+```bash
+pip install git+https://github.com/OperantKit/session-analyzer
+```
 
 ```python
 from session_analyzer.analytics import (
@@ -127,6 +152,7 @@ trace = simulate_compound_rescorla_wagner(
     trials, CompoundRescorlaWagner({}, lambda_by_us={"shock": 1.0})
 )
 v_test = trace.v_at_stage_start("test")  # test 段階の最初の試行に入る時点の連合強度
+print({cs: round(v, 3) for cs, v in sorted(v_test.items())})  # {'a': 0.801, 'x': 0.144}
 ```
 
 この形で Tier B の conformance の例 26 個を全部走らせる法則スイートと、どの現象を
